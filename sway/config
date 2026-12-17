@@ -17,13 +17,24 @@ set $right l
 set $term foot
 # Your preferred application launcher
 set $menu rofi -show
-set $lock swaylock -F -e --indicator-radius 80 --indicator-thickness 15 --ignore-empty-password -f --indicator-y-position=1000 --image /home/maxence/background.jpg
+set $lock swaylock 
+
+exec swaync
 exec quickshell
+exec discord
+# exec /usr/libexec/hyprpolkitagent
+exec firefox
+exec zed
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK
+exec hash dbus-update-activation-environment 2>/dev/null && \
+     dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK
+
+for_window [app_id="flameshot"] border pixel 0, floating enable, fullscreen disable, move absolute position 0 0
 
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg /home/maxence/background.jpg fill
+output * bg $HOME/background.jpg fill
 #
 # Example configuration:
 #
@@ -31,8 +42,7 @@ output * bg /home/maxence/background.jpg fill
 #
 # You can get the names of your outputs by running: swaymsg -t get_outputs
 
-output 'Sharp Corporation LQ156M1JW03 Unknown' mode 1920x1080@240Hz position 2560,0
-output 'Iiyama North America PL3271Q 1181643200375' mode 2560x1440@144Hz position 0,0
+output 'BOE 0x0900 Unknown'  mode 1920x1080@60Hz scale 1 position 0,0
 
 ### Idle configuration
 #
@@ -58,6 +68,15 @@ output 'Iiyama North America PL3271Q 1181643200375' mode 2560x1440@144Hz positio
 #       middle_emulation enabled
 #   }
 #
+
+input type:touchpad {
+    tap enabled
+    dwt enabled
+    tap_button_map lrm
+    middle_emulation enabled
+    natural_scroll enabled
+}
+
 input type:keyboard {
     xkb_layout "fr"
     xkb_numlock enabled
@@ -82,6 +101,8 @@ input type:keyboard {
     bindsym $mod+d exec $menu drun
     bindsym $mod+Tab exec $menu window
 
+    bindsym Print exec flameshot gui
+
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
     # Despite the name, also works for non-floating windows.
@@ -93,7 +114,9 @@ input type:keyboard {
     bindsym $mod+Shift+c reload
 
     # Exit sway (logs you out of your Wayland session)
-    bindsym $mod+Shift+e exec swaynag -t warning -m 'Options' -B 'Exit Sway' 'swaymsg exit' -b 'Shutdown' 'poweroff' -B 'Reboot' 'reboot'
+#    bindsym $mod+Shift+e exec swaynag -t warning -m 'Options' -B 'Exit Sway' 'swaymsg exit' -b 'Shutdown' 'poweroff' -B 'Reboot' 'reboot'
+    bindsym $mod+Shift+e exec wlogout
+
 #
 # Moving around:
 #
@@ -142,8 +165,8 @@ input type:keyboard {
     bindsym $mod+Shift+eacute move container to workspace number 2
     bindsym $mod+Shift+quotedbl move container to workspace number 3
     bindsym $mod+Shift+apostrophe move container to workspace number 4
-    bindsym $mod+Shift+5 move container to workspace number 5
-    bindsym $mod+Shift+6 move container to workspace number 6
+    bindsym $mod+Shift+a move container to workspace number 5
+    bindsym $mod+Shift+z move container to workspace number 6
 
     bindsym $mod+Shift+KP_End move container to workspace number 7
     bindsym $mod+Shift+KP_Down move container to workspace number 8
@@ -244,7 +267,6 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
     # Special key to take a screenshot with grim
-    bindsym Print exec grim
 
 #
 # Status Bar:

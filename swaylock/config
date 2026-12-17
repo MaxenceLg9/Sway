@@ -2,16 +2,16 @@ daemonize
 ignore-empty-password
 show-failed-attempts
 indicator-caps-lock
-
+indicator-y-position=700
 color=1e1e2e
-image=/home/maxence/background.jpg
+image=$HOME/background.jpg
 #scaling=cover
 
 font=Noto Sans
 font-size=24
 
 indicator-radius=100
-indicator-thickness=10
+indicator-thickness=12
 
 inside-color=1e1e2eaa
 inside-clear-color=ff904faa

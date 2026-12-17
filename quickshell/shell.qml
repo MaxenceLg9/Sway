@@ -31,8 +31,10 @@ ShellRoot {
     property int memUsage: 0
     property int diskUsage: 0
     property int volumeLevel: 0
+    property int batUsage: 0
     property string activeWindow: "Window"
     property string currentLayout: "Tile"
+    property string batStatus: ""
     property int fontSize: 12
     property string fontFamily: "Lilex"
 
@@ -104,6 +106,33 @@ ShellRoot {
          Component.onCompleted: running = true
      }
 
+      // Battery usage
+     Process {
+         id: batProc
+         command: ["sh", "-c", "cat /sys/class/power_supply/BAT0/capacity"]
+         stdout: SplitParser {
+             onRead: data => {
+                 if (!data) return
+                 root.batUsage = parseInt(data) || 1
+             }
+         }
+         Component.onCompleted: running = true
+     }
+
+     
+     // Battery status
+     Process {
+         id: batProc2
+         command: ["sh", "-c", "cat /sys/class/power_supply/BAT0/status"]
+         stdout: SplitParser {
+             onRead: data => {
+                 if (!data) return
+                 root.batStatus = data
+             }
+         }
+         Component.onCompleted: running = true
+     }
+
      // Disk usage
      Process {
          id: diskProc
@@ -144,6 +173,8 @@ ShellRoot {
              cpuProc.running = true
              memProc.running = true
              diskProc.running = true
+             batProc.running= true
+             batProc2.running = true
          }
      }
 
@@ -225,7 +256,7 @@ ShellRoot {
 
                 Text {
                     text: ToplevelManager.activeToplevel?.title ?? ""
-                    color: "#33ff99"
+                    color: "#ffdd00"
                     font.pixelSize: root.fontSize + 2
                     font.family: root.fontFamily
                     font.bold: true
@@ -276,6 +307,24 @@ ShellRoot {
                 Text {
                     text: "Mem: " + root.memUsage + "%"
                     color: root.colCyan
+                    font.pixelSize: root.fontSize
+                    font.family: root.fontFamily
+                    font.bold: true
+                    Layout.rightMargin: 8
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 16
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: 0
+                    Layout.rightMargin: 8
+                    color: root.colMuted
+                }
+
+                 Text {
+                    text: "Battery: " + root.batUsage + "% " + root.batStatus
+                    color: "#33ffbb"
                     font.pixelSize: root.fontSize
                     font.family: root.fontFamily
                     font.bold: true
